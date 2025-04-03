@@ -80,100 +80,168 @@ const ApiTest = () => {
     }
   };
 
-  return (
-    <div style={{ padding: '20px' }}>
-      <h2>API Test Component</h2>
-      
-      <div style={{ marginBottom: '20px' }}>
-        <button 
-          onClick={() => setIsRegistering(!isRegistering)}
-          style={{
-            padding: '5px 15px',
-            backgroundColor: '#6c757d',
-            color: 'white',
-            border: 'none',
-            borderRadius: '5px',
-            cursor: 'pointer',
-            marginBottom: '10px'
-          }}
-        >
-          {isRegistering ? 'Switch to Login' : 'Switch to Register'}
-        </button>
-      </div>
+  const cardStyle = {
+    backgroundColor: 'white',
+    borderRadius: '8px',
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    padding: '24px',
+    marginBottom: '20px',
+    maxWidth: '800px',
+    margin: '0 auto'
+  };
 
-      <form onSubmit={isRegistering ? register : login} style={{ marginBottom: '20px' }}>
-        <div style={{ marginBottom: '10px' }}>
-          <input
-            type="text"
-            placeholder="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            style={{ marginRight: '10px', padding: '5px' }}
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={{ marginRight: '10px', padding: '5px' }}
-          />
-          {isRegistering && (
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              style={{ marginRight: '10px', padding: '5px' }}
-            />
-          )}
+  const buttonStyle = {
+    padding: '10px 16px',
+    borderRadius: '4px',
+    border: 'none',
+    cursor: 'pointer',
+    fontWeight: 'bold',
+    transition: 'background-color 0.2s',
+  };
+
+  const primaryButtonStyle = {
+    ...buttonStyle,
+    backgroundColor: '#4361ee',
+    color: 'white',
+  };
+
+  const secondaryButtonStyle = {
+    ...buttonStyle,
+    backgroundColor: '#e6e8eb',
+    color: '#333',
+  };
+
+  const successButtonStyle = {
+    ...buttonStyle,
+    backgroundColor: '#2ecc71',
+    color: 'white',
+  };
+
+  const inputStyle = {
+    padding: '10px 12px',
+    borderRadius: '4px',
+    border: '1px solid #ddd',
+    marginRight: '10px',
+    marginBottom: '10px',
+    fontSize: '14px',
+    width: '220px',
+  };
+
+  const inputGroupStyle = {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: '16px',
+  };
+
+  const formStyle = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+  };
+
+  return (
+    <div style={{ padding: '32px', maxWidth: '900px', margin: '0 auto', fontFamily: 'Arial, sans-serif' }}>
+      <h1 style={{ color: '#333', textAlign: 'center', marginBottom: '32px' }}>API Testing Dashboard</h1>
+      
+      <div style={cardStyle}>
+        <h2 style={{ marginTop: 0, color: '#444' }}>{isRegistering ? 'Register New Account' : 'Login to Your Account'}</h2>
+        
+        <div style={{ marginBottom: '20px' }}>
           <button 
-            type="submit"
-            style={{
-              padding: '5px 15px',
-              backgroundColor: isRegistering ? '#28a745' : '#007bff',
-              color: 'white',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer'
-            }}
+            onClick={() => setIsRegistering(!isRegistering)}
+            style={secondaryButtonStyle}
           >
-            {isRegistering ? 'Register' : 'Login'}
+            {isRegistering ? 'Switch to Login' : 'Switch to Register'}
           </button>
         </div>
-      </form>
 
-      <button 
-        onClick={testApi}
-        style={{
-          padding: '10px 20px',
-          backgroundColor: '#007bff',
-          color: 'white',
-          border: 'none',
-          borderRadius: '5px',
-          cursor: 'pointer',
-          marginBottom: '20px'
-        }}
-      >
-        Test Profile API
-      </button>
+        <form onSubmit={isRegistering ? register : login} style={formStyle}>
+          <div style={inputGroupStyle}>
+            <input
+              type="text"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              style={inputStyle}
+              required
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={inputStyle}
+              required
+            />
+            {isRegistering && (
+              <input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                style={inputStyle}
+                required
+              />
+            )}
+          </div>
+          <button 
+            type="submit"
+            style={isRegistering ? successButtonStyle : primaryButtonStyle}
+          >
+            {isRegistering ? 'Create Account' : 'Login'}
+          </button>
+        </form>
+      </div>
+
+      <div style={cardStyle}>
+        <h2 style={{ marginTop: 0, color: '#444' }}>Test API Endpoints</h2>
+        <p style={{ color: '#666', marginBottom: '20px' }}>
+          {token ? 'You are logged in. Test the profile endpoint below.' : 'Please log in first to test authenticated endpoints.'}
+        </p>
+        
+        <button 
+          onClick={testApi}
+          style={{
+            ...primaryButtonStyle,
+            opacity: token ? 1 : 0.5,
+            cursor: token ? 'pointer' : 'not-allowed'
+          }}
+          disabled={!token}
+        >
+          Test Profile API
+        </button>
+      </div>
       
-      {error && (
-        <div style={{ color: 'red', marginTop: '20px' }}>
-          Error: {error}
-        </div>
-      )}
-      
-      {response && (
-        <div style={{ marginTop: '20px' }}>
-          <h3>Response:</h3>
-          <pre style={{ 
-            backgroundColor: '#f5f5f5', 
-            padding: '10px', 
-            borderRadius: '5px',
-            overflow: 'auto'
-          }}>
-            {response}
-          </pre>
+      {(error || response) && (
+        <div style={cardStyle}>
+          <h2 style={{ marginTop: 0, color: '#444' }}>Response</h2>
+          
+          {error && (
+            <div style={{ 
+              backgroundColor: '#ffeded', 
+              borderLeft: '4px solid #e74c3c',
+              padding: '16px',
+              marginBottom: '16px',
+              borderRadius: '4px'
+            }}>
+              <h3 style={{ margin: '0 0 8px 0', color: '#c0392b' }}>Error</h3>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{error}</pre>
+            </div>
+          )}
+          
+          {response && (
+            <div style={{ 
+              backgroundColor: '#f7fff5', 
+              borderLeft: '4px solid #27ae60',
+              padding: '16px',
+              borderRadius: '4px'
+            }}>
+              <h3 style={{ margin: '0 0 8px 0', color: '#27ae60' }}>Success</h3>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{response}</pre>
+            </div>
+          )}
         </div>
       )}
     </div>
