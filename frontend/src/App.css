@@ -2,7 +2,7 @@ body {
   margin: 0;
   padding: 0;
   font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-  background-color: #f6f8fa;
+  background-color: #2a2a2a;
 }
 
 .App {
@@ -22,7 +22,7 @@ body {
 }
 
 .App-header {
-  background-color: #4361ee;
+  background-color: #2a2a2a;
   padding: 1.5rem;
   color: white;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);

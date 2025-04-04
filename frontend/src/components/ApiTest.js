@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import './ApiTest.css';
 
 const ApiTest = () => {
   const [response, setResponse] = useState('');
@@ -80,166 +81,105 @@ const ApiTest = () => {
     }
   };
 
-  const cardStyle = {
-    backgroundColor: 'white',
-    borderRadius: '8px',
-    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    padding: '24px',
-    marginBottom: '20px',
-    maxWidth: '800px',
-    margin: '0 auto'
-  };
-
-  const buttonStyle = {
-    padding: '10px 16px',
-    borderRadius: '4px',
-    border: 'none',
-    cursor: 'pointer',
-    fontWeight: 'bold',
-    transition: 'background-color 0.2s',
-  };
-
-  const primaryButtonStyle = {
-    ...buttonStyle,
-    backgroundColor: '#4361ee',
-    color: 'white',
-  };
-
-  const secondaryButtonStyle = {
-    ...buttonStyle,
-    backgroundColor: '#e6e8eb',
-    color: '#333',
-  };
-
-  const successButtonStyle = {
-    ...buttonStyle,
-    backgroundColor: '#2ecc71',
-    color: 'white',
-  };
-
-  const inputStyle = {
-    padding: '10px 12px',
-    borderRadius: '4px',
-    border: '1px solid #ddd',
-    marginRight: '10px',
-    marginBottom: '10px',
-    fontSize: '14px',
-    width: '220px',
-  };
-
-  const inputGroupStyle = {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: '16px',
-  };
-
-  const formStyle = {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  };
-
   return (
-    <div style={{ padding: '32px', maxWidth: '900px', margin: '0 auto', fontFamily: 'Arial, sans-serif' }}>
-      <h1 style={{ color: '#333', textAlign: 'center', marginBottom: '32px' }}>API Testing Dashboard</h1>
-      
-      <div style={cardStyle}>
-        <h2 style={{ marginTop: 0, color: '#444' }}>{isRegistering ? 'Register New Account' : 'Login to Your Account'}</h2>
+    <div style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      alignItems: 'center', 
+      padding: '32px',
+      backgroundColor: '#171717',
+      minHeight: '100vh'
+    }}>
+      <form className="form" onSubmit={isRegistering ? register : login}>
+        <p id="heading">{isRegistering ? 'Register' : 'Login'}</p>
         
-        <div style={{ marginBottom: '20px' }}>
-          <button 
-            onClick={() => setIsRegistering(!isRegistering)}
-            style={secondaryButtonStyle}
-          >
+        <div className="field">
+          <svg className="input-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M13.106 7.222c0-2.967-2.249-5.032-5.482-5.032-3.35 0-5.646 2.318-5.646 5.702 0 3.493 2.235 5.708 5.762 5.708.862 0 1.689-.123 2.304-.335v-.862c-.43.199-1.354.328-2.29.328-2.926 0-4.813-1.88-4.813-4.798 0-2.844 1.921-4.881 4.594-4.881 2.735 0 4.608 1.688 4.608 4.156 0 1.682-.554 2.769-1.416 2.769-.492 0-.772-.28-.772-.76V5.206H8.923v.834h-.11c-.266-.595-.881-.964-1.6-.964-1.4 0-2.378 1.162-2.378 2.823 0 1.737.957 2.906 2.379 2.906.8 0 1.415-.39 1.709-1.087h.11c.081.67.703 1.148 1.503 1.148 1.572 0 2.57-1.415 2.57-3.643zm-7.177.704c0-1.197.54-1.907 1.456-1.907.93 0 1.524.738 1.524 1.907S8.308 9.84 7.371 9.84c-.895 0-1.442-.725-1.442-1.914z"></path>
+          </svg>
+          <input
+            className="input-field"
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+          />
+        </div>
+        
+        <div className="field">
+          <svg className="input-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"></path>
+          </svg>
+          <input
+            className="input-field"
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+
+        {isRegistering && (
+          <div className="field">
+            <svg className="input-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414.05 3.555ZM0 4.697v7.104l5.803-3.558L0 4.697ZM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586l-1.239-.757Zm3.436-.586L16 11.801V4.697l-5.803 3.546Z"/>
+            </svg>
+            <input
+              className="input-field"
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+        )}
+
+        <div className="btn">
+          <button type="submit" className="button1">
+            {isRegistering ? 'Create Account' : 'Login'}
+          </button>
+          <button type="button" className="button2" onClick={() => setIsRegistering(!isRegistering)}>
             {isRegistering ? 'Switch to Login' : 'Switch to Register'}
           </button>
         </div>
+      </form>
 
-        <form onSubmit={isRegistering ? register : login} style={formStyle}>
-          <div style={inputGroupStyle}>
-            <input
-              type="text"
-              placeholder="Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              style={inputStyle}
-              required
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={inputStyle}
-              required
-            />
-            {isRegistering && (
-              <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                style={inputStyle}
-                required
-              />
-            )}
+      {token && (
+        <form className="form" style={{ marginTop: '20px' }}>
+          <p id="heading">Test Profile API</p>
+          <div className="btn">
+            <button type="button" className="button1" onClick={testApi}>
+              Test Profile API
+            </button>
           </div>
-          <button 
-            type="submit"
-            style={isRegistering ? successButtonStyle : primaryButtonStyle}
-          >
-            {isRegistering ? 'Create Account' : 'Login'}
-          </button>
         </form>
-      </div>
+      )}
 
-      <div style={cardStyle}>
-        <h2 style={{ marginTop: 0, color: '#444' }}>Test API Endpoints</h2>
-        <p style={{ color: '#666', marginBottom: '20px' }}>
-          {token ? 'You are logged in. Test the profile endpoint below.' : 'Please log in first to test authenticated endpoints.'}
-        </p>
-        
-        <button 
-          onClick={testApi}
-          style={{
-            ...primaryButtonStyle,
-            opacity: token ? 1 : 0.5,
-            cursor: token ? 'pointer' : 'not-allowed'
-          }}
-          disabled={!token}
-        >
-          Test Profile API
-        </button>
-      </div>
-      
       {(error || response) && (
-        <div style={cardStyle}>
-          <h2 style={{ marginTop: 0, color: '#444' }}>Response</h2>
-          
+        <div className="form" style={{ marginTop: '20px' }}>
+          <p id="heading">Response</p>
           {error && (
             <div style={{ 
-              backgroundColor: '#ffeded', 
-              borderLeft: '4px solid #e74c3c',
-              padding: '16px',
-              marginBottom: '16px',
-              borderRadius: '4px'
+              color: '#ff4444',
+              padding: '10px',
+              marginBottom: '10px',
+              backgroundColor: '#ffeded',
+              borderRadius: '5px'
             }}>
-              <h3 style={{ margin: '0 0 8px 0', color: '#c0392b' }}>Error</h3>
-              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{error}</pre>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{error}</pre>
             </div>
           )}
-          
           {response && (
             <div style={{ 
-              backgroundColor: '#f7fff5', 
-              borderLeft: '4px solid #27ae60',
-              padding: '16px',
-              borderRadius: '4px'
+              color: '#44ff44',
+              padding: '10px',
+              backgroundColor: '#f7fff5',
+              borderRadius: '5px'
             }}>
-              <h3 style={{ margin: '0 0 8px 0', color: '#27ae60' }}>Success</h3>
-              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{response}</pre>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{response}</pre>
             </div>
           )}
         </div>
