@@ -1,0 +1,115 @@
+.error-boundary-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: var(--spacing-lg);
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.error-boundary-card {
+  background-color: var(--card-background);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--spacing-xl);
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  animation: slideInUp 0.5s ease-out;
+}
+
+.error-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--spacing-lg);
+  color: var(--error-color);
+  animation: pulse 2s infinite;
+}
+
+.error-boundary-card h2 {
+  color: var(--error-dark);
+  margin-bottom: var(--spacing-md);
+  font-weight: 600;
+}
+
+.error-message {
+  background-color: rgba(var(--error-rgb), 0.1);
+  border-left: 4px solid var(--error-color);
+  padding: var(--spacing-md);
+  margin: var(--spacing-lg) 0;
+  text-align: left;
+  border-radius: var(--border-radius-sm);
+  overflow-wrap: break-word;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+.error-details {
+  margin-top: var(--spacing-lg);
+  text-align: left;
+  animation: fadeIn 1s ease-in-out;
+}
+
+.error-details h3 {
+  color: var(--text-color);
+  margin-bottom: var(--spacing-sm);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.error-details pre {
+  background-color: var(--background-color);
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius-sm);
+  overflow-x: auto;
+  max-height: 200px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.error-actions {
+  margin-top: var(--spacing-lg);
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-md);
+  animation: fadeIn 1.2s ease-in-out;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 576px) {
+  .error-boundary-card {
+    padding: var(--spacing-md);
+  }
+  
+  .error-actions {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+  
+  .error-actions button {
+    width: 100%;
+  }
+} 

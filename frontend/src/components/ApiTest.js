@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { getApiUrl, USE_MOCK_API } from '../config';
+import mockApi from '../mockApi';
 
 // Icon components
 const UserIcon = () => (
@@ -37,76 +39,102 @@ const ApiTest = () => {
   const [password, setPassword] = useState('');
   const [email, setEmail] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
+  const [status, setStatus] = useState('');
 
-  const register = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setStatus('Loading...');
+    
     try {
-      const response = await fetch('http://localhost:8000/api/accounts/register/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: username,
-          password: password,
-          email: email,
-        }),
-      });
-      const data = await response.json();
-      if (response.ok) {
-        setError('');
-        setResponse('Registration successful! You can now login.');
-        setIsRegistering(false);
+      if (USE_MOCK_API) {
+        // Use mock API for login
+        const response = await mockApi.login(username, password);
+        setToken(response.token);
+        setStatus('Login successful! Mock token received.');
+        localStorage.setItem('token', response.token);
       } else {
-        setError(JSON.stringify(data, null, 2));
+        // Use real API
+        const response = await fetch(getApiUrl('/auth/login/'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          setToken(data.token);
+          setStatus('Login successful! Token received.');
+          localStorage.setItem('token', data.token);
+        } else {
+          setStatus(`Login failed: ${JSON.stringify(data)}`);
+        }
       }
-    } catch (err) {
-      setError(err.message);
+    } catch (error) {
+      setStatus(`Error: ${error.message}`);
     }
   };
 
-  const login = async (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
+    setStatus('Loading...');
+    
     try {
-      const response = await fetch('http://localhost:8000/api/accounts/token/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: username,
-          password: password,
-        }),
-      });
-      const data = await response.json();
-      if (response.ok) {
-        setToken(data.access);
-        localStorage.setItem('token', data.access);
-        setError('');
-        setResponse('Login successful! Token received and stored.');
+      if (USE_MOCK_API) {
+        // Use mock API for registration
+        await mockApi.register(username, password, email);
+        setStatus('Registration successful! You can now log in.');
       } else {
-        setError(data.detail || 'Login failed');
+        // Use real API
+        const response = await fetch(getApiUrl('/auth/register/'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ username, password, email }),
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          setStatus('Registration successful! You can now log in.');
+        } else {
+          setStatus(`Registration failed: ${JSON.stringify(data)}`);
+        }
       }
-    } catch (err) {
-      setError(err.message);
+    } catch (error) {
+      setStatus(`Error: ${error.message}`);
     }
   };
 
-  const testApi = async () => {
+  const handleApiTest = async () => {
+    setStatus('Testing API...');
+    
     try {
-      const response = await fetch('http://localhost:8000/api/accounts/profile/', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      const data = await response.json();
-      setResponse(JSON.stringify(data, null, 2));
-      setError('');
-    } catch (err) {
-      setError(err.message);
-      setResponse('');
+      if (USE_MOCK_API) {
+        // Mock API test
+        const tasks = await mockApi.getTasks();
+        setStatus(`Mock API test successful! Retrieved ${tasks.length} tasks.`);
+      } else {
+        // Real API test
+        const response = await fetch(getApiUrl('/tasks/tasks/'), {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          setStatus(`API test successful! Response: ${JSON.stringify(data)}`);
+        } else {
+          setStatus(`API test failed: ${JSON.stringify(data)}`);
+        }
+      }
+    } catch (error) {
+      setStatus(`Error: ${error.message}`);
     }
   };
 
@@ -126,7 +154,7 @@ const ApiTest = () => {
           </button>
         </div>
         
-        <form onSubmit={isRegistering ? register : login}>
+        <form onSubmit={isRegistering ? handleRegister : handleLogin}>
           <div className="form-group">
             <label className="form-label">Username</label>
             <input
@@ -181,7 +209,7 @@ const ApiTest = () => {
             <h2>API Testing</h2>
           </div>
           <p>You are now logged in. You can test the protected API endpoint.</p>
-          <button className="btn btn-primary" onClick={testApi}>
+          <button className="btn btn-primary" onClick={handleApiTest}>
             <ApiIcon />
             Test Profile API
           </button>
@@ -205,6 +233,18 @@ const ApiTest = () => {
               <pre style={{ margin: 0, whiteSpace: 'pre-wrap', maxHeight: '200px', overflow: 'auto' }}>{response}</pre>
             </div>
           )}
+        </div>
+      )}
+      
+      {status && (
+        <div className="card">
+          <div className="card-header">
+            <h2>Status</h2>
+          </div>
+          
+          <div className="alert alert-info">
+            {status}
+          </div>
         </div>
       )}
     </div>

@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import ScheduleTask from './ScheduleTask';
+import { getApiUrl, USE_MOCK_API } from '../config';
+import mockApi from '../mockApi';
 
 // Icon components
 const TitleIcon = () => (
@@ -17,6 +20,22 @@ const StatusIcon = () => (
   <i className="icon fa-solid fa-tasks"></i>
 );
 
+const EditIcon = () => (
+  <i className="icon fa-solid fa-edit"></i>
+);
+
+const DeleteIcon = () => (
+  <i className="icon fa-solid fa-trash"></i>
+);
+
+const CompleteIcon = () => (
+  <i className="icon fa-solid fa-check"></i>
+);
+
+const ScheduleIcon = () => (
+  <i className="icon fa-solid fa-calendar-plus"></i>
+);
+
 const TaskManager = () => {
   const [tasks, setTasks] = useState([]);
   const [newTask, setNewTask] = useState({ title: '', description: '', priority: 2 });
@@ -24,6 +43,7 @@ const TaskManager = () => {
   const [message, setMessage] = useState('');
   const [editingTask, setEditingTask] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [schedulingTask, setSchedulingTask] = useState(null);
 
   // Load token from localStorage on component mount
   useEffect(() => {
@@ -43,19 +63,34 @@ const TaskManager = () => {
   const fetchTasks = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/tasks/tasks/', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
+      if (USE_MOCK_API) {
+        // Use mock API
+        const data = await mockApi.getTasks();
         setTasks(data);
         setMessage('');
       } else {
-        const errorData = await response.json();
-        setMessage(`Error: ${JSON.stringify(errorData)}`);
+        // Use real API
+        const response = await fetch(getApiUrl('/tasks/tasks/'), {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setTasks(data);
+          setMessage('');
+        } else {
+          let errorMessage = '';
+          try {
+            const errorData = await response.json();
+            errorMessage = JSON.stringify(errorData);
+          } catch (e) {
+            // If response is not JSON
+            errorMessage = `Server returned: ${response.status} ${response.statusText}`;
+          }
+          setMessage(`Error: ${errorMessage}`);
+        }
       }
     } catch (error) {
       setMessage(`Error: ${error.message}`);
@@ -83,22 +118,38 @@ const TaskManager = () => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/tasks/tasks/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(newTask)
-      });
-      
-      if (response.ok) {
+      if (USE_MOCK_API) {
+        // Use mock API
+        await mockApi.createTask(newTask);
         setNewTask({ title: '', description: '', priority: 2 });
         fetchTasks();
         setMessage('Task created successfully!');
       } else {
-        const errorData = await response.json();
-        setMessage(`Error: ${JSON.stringify(errorData)}`);
+        // Use real API
+        const response = await fetch(getApiUrl('/tasks/tasks/'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(newTask)
+        });
+        
+        if (response.ok) {
+          setNewTask({ title: '', description: '', priority: 2 });
+          fetchTasks();
+          setMessage('Task created successfully!');
+        } else {
+          let errorMessage = '';
+          try {
+            const errorData = await response.json();
+            errorMessage = JSON.stringify(errorData);
+          } catch (e) {
+            // If response is not JSON
+            errorMessage = `Server returned: ${response.status} ${response.statusText}`;
+          }
+          setMessage(`Error: ${errorMessage}`);
+        }
       }
     } catch (error) {
       setMessage(`Error: ${error.message}`);
@@ -111,22 +162,38 @@ const TaskManager = () => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const response = await fetch(`http://localhost:8000/api/tasks/tasks/${editingTask.id}/`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(editingTask)
-      });
-      
-      if (response.ok) {
+      if (USE_MOCK_API) {
+        // Use mock API
+        await mockApi.updateTask(editingTask.id, editingTask);
         setEditingTask(null);
         fetchTasks();
         setMessage('Task updated successfully!');
       } else {
-        const errorData = await response.json();
-        setMessage(`Error: ${JSON.stringify(errorData)}`);
+        // Use real API
+        const response = await fetch(getApiUrl(`/tasks/tasks/${editingTask.id}/`), {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(editingTask)
+        });
+        
+        if (response.ok) {
+          setEditingTask(null);
+          fetchTasks();
+          setMessage('Task updated successfully!');
+        } else {
+          let errorMessage = '';
+          try {
+            const errorData = await response.json();
+            errorMessage = JSON.stringify(errorData);
+          } catch (e) {
+            // If response is not JSON
+            errorMessage = `Server returned: ${response.status} ${response.statusText}`;
+          }
+          setMessage(`Error: ${errorMessage}`);
+        }
       }
     } catch (error) {
       setMessage(`Error: ${error.message}`);
@@ -140,19 +207,34 @@ const TaskManager = () => {
     
     setIsLoading(true);
     try {
-      const response = await fetch(`http://localhost:8000/api/tasks/tasks/${taskId}/`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (response.ok) {
+      if (USE_MOCK_API) {
+        // Use mock API
+        await mockApi.deleteTask(taskId);
         fetchTasks();
         setMessage('Task deleted successfully!');
       } else {
-        const errorData = await response.json();
-        setMessage(`Error: ${JSON.stringify(errorData)}`);
+        // Use real API
+        const response = await fetch(getApiUrl(`/tasks/tasks/${taskId}/`), {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (response.ok) {
+          fetchTasks();
+          setMessage('Task deleted successfully!');
+        } else {
+          let errorMessage = '';
+          try {
+            const errorData = await response.json();
+            errorMessage = JSON.stringify(errorData);
+          } catch (e) {
+            // If response is not JSON
+            errorMessage = `Server returned: ${response.status} ${response.statusText}`;
+          }
+          setMessage(`Error: ${errorMessage}`);
+        }
       }
     } catch (error) {
       setMessage(`Error: ${error.message}`);
@@ -169,22 +251,51 @@ const TaskManager = () => {
     setEditingTask(null);
   };
 
+  const startScheduling = (task) => {
+    setSchedulingTask(task);
+  };
+
+  const cancelScheduling = () => {
+    setSchedulingTask(null);
+  };
+
+  const handleScheduleSuccess = () => {
+    setSchedulingTask(null);
+    setMessage('Task scheduled successfully!');
+    fetchTasks();
+  };
+
   const completeTask = async (taskId) => {
     setIsLoading(true);
     try {
-      const response = await fetch(`http://localhost:8000/api/tasks/tasks/${taskId}/complete/`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (response.ok) {
+      if (USE_MOCK_API) {
+        // Use mock API
+        await mockApi.completeTask(taskId);
         fetchTasks();
         setMessage('Task marked as completed!');
       } else {
-        const errorData = await response.json();
-        setMessage(`Error: ${JSON.stringify(errorData)}`);
+        // Use real API
+        const response = await fetch(getApiUrl(`/tasks/tasks/${taskId}/complete/`), {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (response.ok) {
+          fetchTasks();
+          setMessage('Task marked as completed!');
+        } else {
+          let errorMessage = '';
+          try {
+            const errorData = await response.json();
+            errorMessage = JSON.stringify(errorData);
+          } catch (e) {
+            // If response is not JSON
+            errorMessage = `Server returned: ${response.status} ${response.statusText}`;
+          }
+          setMessage(`Error: ${errorMessage}`);
+        }
       }
     } catch (error) {
       setMessage(`Error: ${error.message}`);
@@ -362,32 +473,47 @@ const TaskManager = () => {
                     <p className="task-description">{task.description}</p>
                     
                     <div className="task-meta">
-                      <div>Priority: {getPriorityLabel(task.priority)}</div>
-                      {task.due_date && <div>Due: {new Date(task.due_date).toLocaleDateString()}</div>}
+                      <div className="task-meta-item">Priority: {getPriorityLabel(task.priority)}</div>
+                      {task.due_date && <div className="task-meta-item">Due: {new Date(task.due_date).toLocaleDateString()}</div>}
+                      {task.schedules && task.schedules.length > 0 && (
+                        <div className="task-meta-item">
+                          <ScheduleIcon /> Scheduled
+                        </div>
+                      )}
                     </div>
                     
                     <div className="task-actions">
                       <button 
                         onClick={() => startEditing(task)} 
-                        className="btn btn-primary btn-sm"
+                        className="btn btn-primary btn-sm btn-icon"
                       >
-                        Edit
+                        <EditIcon /> Edit
+                      </button>
+                      
+                      <button 
+                        onClick={() => startScheduling(task)} 
+                        className="btn btn-primary btn-sm btn-icon"
+                        style={{ marginLeft: '5px' }}
+                      >
+                        <ScheduleIcon /> Schedule
                       </button>
                       
                       {task.status !== 'completed' && (
                         <button 
                           onClick={() => completeTask(task.id)} 
-                          className="btn btn-success btn-sm"
+                          className="btn btn-success btn-sm btn-icon"
+                          style={{ marginLeft: '5px' }}
                         >
-                          Complete
+                          <CompleteIcon /> Complete
                         </button>
                       )}
                       
                       <button 
                         onClick={() => deleteTask(task.id)} 
-                        className="btn btn-danger btn-sm"
+                        className="btn btn-danger btn-sm btn-icon"
+                        style={{ marginLeft: '5px' }}
                       >
-                        Delete
+                        <DeleteIcon /> Delete
                       </button>
                     </div>
                   </div>
@@ -395,6 +521,19 @@ const TaskManager = () => {
               </div>
             )}
           </div>
+          
+          {schedulingTask && (
+            <div className="modal-overlay">
+              <div className="modal-content">
+                <ScheduleTask 
+                  task={schedulingTask} 
+                  token={token} 
+                  onSuccess={handleScheduleSuccess} 
+                  onCancel={cancelScheduling} 
+                />
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>
