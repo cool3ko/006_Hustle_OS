@@ -205,19 +205,67 @@ class ScheduleViewSet(viewsets.ModelViewSet):
     
     @action(detail=False, methods=['get'])
     def calendar(self, request):
-        """Get scheduled tasks for calendar view"""
-        start = request.query_params.get('start')
-        end = request.query_params.get('end')
+        """Get all schedules formatted for the calendar view"""
+        start_param = request.query_params.get('start')
+        end_param = request.query_params.get('end')
         
-        queryset = self.get_queryset()
+        schedules = self.get_queryset()
         
-        if start:
-            queryset = queryset.filter(start_time__gte=start)
-        if end:
-            queryset = queryset.filter(end_time__lte=end)
-            
-        serializer = self.get_serializer(queryset, many=True)
+        # Filter by date range if provided
+        if start_param:
+            try:
+                start_date = timezone.datetime.fromisoformat(start_param)
+                schedules = schedules.filter(start_time__gte=start_date)
+            except (ValueError, TypeError):
+                pass
+                
+        if end_param:
+            try:
+                end_date = timezone.datetime.fromisoformat(end_param)
+                schedules = schedules.filter(end_time__lte=end_date)
+            except (ValueError, TypeError):
+                pass
+        
+        serializer = self.get_serializer(schedules, many=True)
         return Response(serializer.data)
+        
+    @action(detail=False, methods=['get'])
+    def smart_schedule(self, request):
+        """
+        Get AI-generated schedule suggestions.
+        Query params:
+        - date: The date to schedule for (YYYY-MM-DD)
+        - task_id: Optional specific task to schedule
+        """
+        date_param = request.query_params.get('date')
+        task_id = request.query_params.get('task_id')
+        
+        # Get suggested schedules from the service
+        suggested_schedules = TaskPrioritizationService.get_suggested_schedule(
+            user=request.user,
+            date=date_param,
+            task_id=task_id
+        )
+        
+        # Convert to serializer-friendly format
+        schedule_data = []
+        for suggestion in suggested_schedules:
+            schedule_data.append({
+                'task': suggestion['task'].id,
+                'start_time': suggestion['start_time'].isoformat(),
+                'end_time': suggestion['end_time'].isoformat(),
+                'all_day': False,
+                'repeat': 'none',
+                'task_details': {
+                    'id': suggestion['task'].id,
+                    'title': suggestion['task'].title,
+                    'priority': suggestion['task'].priority,
+                    'status': suggestion['task'].status,
+                    'estimated_hours': suggestion['task'].estimated_hours
+                }
+            })
+            
+        return Response(schedule_data)
 
 class TaskNoteViewSet(viewsets.ModelViewSet):
     serializer_class = TaskNoteSerializer

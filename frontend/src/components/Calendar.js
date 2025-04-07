@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { getApiUrl, USE_MOCK_API } from '../config';
 import mockApi from '../mockApi';
+import { getApiUrl, USE_MOCK_API } from '../config';
 import './Calendar.css';
 import ScheduleTask from './ScheduleTask';
+import SmartScheduler from './SmartScheduler';
+import NaturalLanguageScheduler from './NaturalLanguageScheduler';
 
 // Icon components
 const CalendarIcon = () => (
@@ -29,6 +31,13 @@ const PlusIcon = () => (
   </svg>
 );
 
+const MagicIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+    <path d="M9.5 2.672a.5.5 0 1 0 1 0V.843a.5.5 0 0 0-1 0v1.829Zm4.5.035A.5.5 0 0 0 13.293 2L12 3.293a.5.5 0 1 0 .707.707L14 2.707a.5.5 0 0 0 0-.707Zm-9.61 7.433-3.5-3.5a.5.5 0 0 0-.707 0l-2 2a.5.5 0 0 0 0 .707l3.5 3.5a.5.5 0 0 0 .707 0l2-2a.5.5 0 0 0 0-.707Z"/>
+    <path d="M14.828 14.828a3.5 3.5 0 0 1-3.965.771l-4.828-3-3 3a.5.5 0 0 1-.707 0l-.354-.354a.5.5 0 0 1 0-.707l3-3-3-4.828a3.5 3.5 0 0 1 .771-3.965 3.5 3.5 0 0 1 3.957-.717l4.829 2.999 2.999-2.999a.5.5 0 0 1 .707 0l.354.354a.5.5 0 0 1 0 .707l-2.999 2.999 2.999 4.829a3.5 3.5 0 0 1-.717 3.957Z"/>
+  </svg>
+);
+
 const ClockIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
     <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
@@ -42,7 +51,12 @@ const CloseIcon = () => (
   </svg>
 );
 
-// Calendar component
+// Helper function to format date for display
+const formatDate = (date) => {
+  const options = { year: 'numeric', month: 'long' };
+  return new Intl.DateTimeFormat('en-US', options).format(date);
+};
+
 const Calendar = ({ token }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [schedules, setSchedules] = useState([]);
@@ -51,7 +65,9 @@ const Calendar = ({ token }) => {
   const [error, setError] = useState(null);
   const [selectedDay, setSelectedDay] = useState(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [showSmartSchedulerModal, setShowSmartSchedulerModal] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [showEventModal, setShowEventModal] = useState(false);
 
   useEffect(() => {
     fetchSchedules();
@@ -66,17 +82,22 @@ const Calendar = ({ token }) => {
       
       if (USE_MOCK_API) {
         // Use mock API
-        schedulesData = await mockApi.getSchedules();
+        schedulesData = await mockApi.getSchedules(currentDate);
       } else {
         // Use real API
-        const response = await fetch(getApiUrl('/tasks/schedules/'), {
-          headers: {
-            'Authorization': `Bearer ${token}`
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth() + 1;
+        const response = await fetch(
+          getApiUrl(`/schedules/?year=${year}&month=${month}`),
+          {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
           }
-        });
+        );
         
         if (!response.ok) {
-          throw new Error(`Failed to fetch schedules: ${response.status}`);
+          throw new Error('Failed to fetch schedules');
         }
         
         schedulesData = await response.json();
@@ -85,7 +106,7 @@ const Calendar = ({ token }) => {
       setSchedules(schedulesData);
     } catch (err) {
       console.error('Error fetching schedules:', err);
-      setError('Failed to load schedules. Please try again later.');
+      setError('Could not load schedules. Please try again later.');
     } finally {
       setLoading(false);
     }
@@ -120,39 +141,29 @@ const Calendar = ({ token }) => {
     }
   };
 
-  // Calendar navigation functions
-  const goToPreviousMonth = () => {
-    setCurrentDate(prevDate => {
-      const newDate = new Date(prevDate);
+  // Navigate to previous month
+  const prevMonth = () => {
+    setCurrentDate(date => {
+      const newDate = new Date(date);
       newDate.setMonth(newDate.getMonth() - 1);
       return newDate;
     });
   };
-
-  const goToNextMonth = () => {
-    setCurrentDate(prevDate => {
-      const newDate = new Date(prevDate);
+  
+  // Navigate to next month
+  const nextMonth = () => {
+    setCurrentDate(date => {
+      const newDate = new Date(date);
       newDate.setMonth(newDate.getMonth() + 1);
       return newDate;
     });
   };
-
+  
+  // Go to today
   const goToToday = () => {
     setCurrentDate(new Date());
   };
 
-  // Calendar utility functions
-  const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
-  
-  const getFirstDayOfMonth = (year, month) => new Date(year, month, 1).getDay();
-  
-  const isToday = (date) => {
-    const today = new Date();
-    return date.getDate() === today.getDate() &&
-           date.getMonth() === today.getMonth() &&
-           date.getFullYear() === today.getFullYear();
-  };
-  
   // Find events for a specific day
   const getEventsForDay = (day, month, year) => {
     return schedules.filter(schedule => {
@@ -166,9 +177,7 @@ const Calendar = ({ token }) => {
   // Open event modal
   const openEventModal = (event) => {
     setSelectedEvent(event);
-    // Find the related task
-    const relatedTask = tasks.find(task => task.id === event.task);
-    setSelectedEvent({...event, taskDetails: relatedTask});
+    setShowEventModal(true);
   };
 
   // Open schedule modal for a specific day
@@ -176,11 +185,18 @@ const Calendar = ({ token }) => {
     setSelectedDay(day);
     setShowScheduleModal(true);
   };
+  
+  // Open smart scheduler modal
+  const openSmartSchedulerModal = () => {
+    setShowSmartSchedulerModal(true);
+  };
 
   // Close modals
   const closeModals = () => {
     setSelectedEvent(null);
     setShowScheduleModal(false);
+    setShowSmartSchedulerModal(false);
+    setShowEventModal(false);
   };
 
   // Handle schedule success
@@ -189,245 +205,234 @@ const Calendar = ({ token }) => {
     fetchSchedules();
   };
 
-  // Calendar render functions
-  const renderCalendarDays = () => {
+  // Function to create calendar grid
+  const renderCalendarGrid = () => {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
-    const daysInMonth = getDaysInMonth(year, month);
-    const firstDayOfMonth = getFirstDayOfMonth(year, month);
-    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     
-    // Render day headers
-    const dayHeaders = dayNames.map((day, index) => (
-      <div className="calendar-day-header" key={`header-${index}`}>
-        {day}
-      </div>
-    ));
+    // First day of month
+    const firstDayOfMonth = new Date(year, month, 1);
+    const startingDayOfWeek = firstDayOfMonth.getDay(); // 0 for Sunday, 1 for Monday, etc.
     
-    // Calculate days from previous month to show
-    const daysFromPreviousMonth = firstDayOfMonth;
-    const previousMonth = month === 0 ? 11 : month - 1;
-    const previousMonthYear = month === 0 ? year - 1 : year;
-    const daysInPreviousMonth = getDaysInMonth(previousMonthYear, previousMonth);
+    // Last day of month
+    const lastDayOfMonth = new Date(year, month + 1, 0);
+    const totalDays = lastDayOfMonth.getDate();
     
-    // Calculate days from next month to show
-    const totalDaysToShow = Math.ceil((daysInMonth + firstDayOfMonth) / 7) * 7;
-    const daysFromNextMonth = totalDaysToShow - daysInMonth - daysFromPreviousMonth;
+    // Create calendar grid
+    let days = [];
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     
-    const days = [];
-    
-    // Previous month days
-    for (let i = daysInPreviousMonth - daysFromPreviousMonth + 1; i <= daysInPreviousMonth; i++) {
-      const dayDate = new Date(previousMonthYear, previousMonth, i);
-      days.push({
-        day: i,
-        month: previousMonth,
-        year: previousMonthYear,
-        currentMonth: false,
-        date: dayDate
-      });
-    }
-    
-    // Current month days
-    for (let i = 1; i <= daysInMonth; i++) {
-      const dayDate = new Date(year, month, i);
-      days.push({
-        day: i,
-        month,
-        year,
-        currentMonth: true,
-        today: isToday(dayDate),
-        date: dayDate
-      });
-    }
-    
-    // Next month days
-    const nextMonth = month === 11 ? 0 : month + 1;
-    const nextMonthYear = month === 11 ? year + 1 : year;
-    
-    for (let i = 1; i <= daysFromNextMonth; i++) {
-      const dayDate = new Date(nextMonthYear, nextMonth, i);
-      days.push({
-        day: i,
-        month: nextMonth,
-        year: nextMonthYear,
-        currentMonth: false,
-        date: dayDate
-      });
-    }
-    
-    // Render calendar cells
-    const calendarDays = days.map((dayObj, index) => {
-      const dayEvents = getEventsForDay(dayObj.day, dayObj.month, dayObj.year);
-      const dayClasses = [
-        'calendar-day',
-        dayObj.today ? 'today' : '',
-        !dayObj.currentMonth ? 'other-month' : ''
-      ].filter(Boolean).join(' ');
-      
-      return (
-        <div className={dayClasses} key={`day-${index}`}>
-          <div className="day-number">
-            {dayObj.day}
-            {dayObj.today && <span className="today-marker"> (Today)</span>}
-          </div>
-          
-          {dayEvents.map((event, eventIndex) => {
-            // Find the related task to determine priority
-            const relatedTask = tasks.find(task => task.id === event.task);
-            const priorityClass = relatedTask ? `priority-${relatedTask.priority.toLowerCase()}` : '';
-            
-            return (
-              <div 
-                className={`event ${priorityClass}`} 
-                key={`event-${eventIndex}`}
-                onClick={() => openEventModal(event)}
-              >
-                {relatedTask ? relatedTask.title : 'Unknown Task'}
-              </div>
-            );
-          })}
-          
-          <button 
-            className="add-event-button"
-            onClick={() => openScheduleModal(dayObj.date)}
-            aria-label="Add event"
-          >
-            <PlusIcon />
-          </button>
+    // Add weekday headers
+    weekdays.forEach(day => {
+      days.push(
+        <div key={`header-${day}`} className="calendar-day-header">
+          {day}
         </div>
       );
     });
     
-    return [...dayHeaders, ...calendarDays];
+    // Add empty cells for days before the first day of month
+    for (let i = 0; i < startingDayOfWeek; i++) {
+      days.push(<div key={`empty-${i}`} className="calendar-day empty"></div>);
+    }
+    
+    // Add cells for days of the month
+    for (let day = 1; day <= totalDays; day++) {
+      const date = new Date(year, month, day);
+      const isToday = new Date().toDateString() === date.toDateString();
+      const daySchedules = getEventsForDay(day, month, year);
+      
+      days.push(
+        <div 
+          key={`day-${day}`} 
+          className={`calendar-day ${isToday ? 'today' : ''}`}
+          onClick={() => openScheduleModal(date)}
+        >
+          <div className="day-number">{day}</div>
+          <div className="event-indicator-container">
+            {daySchedules.slice(0, 3).map(schedule => (
+              <div 
+                key={schedule.id} 
+                className={`calendar-event ${schedule.task && schedule.task.priority ? `priority-${schedule.task.priority}` : ''} ${schedule.recurrence ? 'recurring' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openEventModal(schedule);
+                }}
+              >
+                {schedule.recurrence && '↻ '}{schedule.title}
+              </div>
+            ))}
+            {daySchedules.length > 3 && (
+              <div className="more-events">+{daySchedules.length - 3} more</div>
+            )}
+          </div>
+        </div>
+      );
+    }
+    
+    return <div className="calendar-grid">{days}</div>;
   };
-
-  // Render event details modal
+  
+  // Render event modal
   const renderEventModal = () => {
     if (!selectedEvent) return null;
     
-    const { taskDetails } = selectedEvent;
-    const startTime = new Date(selectedEvent.start_time);
-    const endTime = selectedEvent.end_time ? new Date(selectedEvent.end_time) : null;
+    const event = selectedEvent;
     
     const formatTime = (date) => {
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const d = new Date(date);
+      const hours = d.getHours();
+      const minutes = d.getMinutes().toString().padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const formattedHours = hours % 12 || 12;
+      return `${formattedHours}:${minutes} ${ampm}`;
     };
     
     return (
-      <div className="modal-overlay" onClick={closeModals}>
-        <div className="modal-content" onClick={e => e.stopPropagation()}>
+      <div className="modal-backdrop">
+        <div className="modal-content">
           <div className="modal-header">
-            <h3 className="modal-title">Event Details</h3>
-            <button className="modal-close" onClick={closeModals}>
+            <h4>{event.taskDetails?.title || 'Event Details'}</h4>
+            <button className="close-button" onClick={closeModals}>
               <CloseIcon />
             </button>
           </div>
-          
-          <div className="event-details">
-            {taskDetails ? (
+          <div className="modal-body">
+            <div className="event-detail">
+              <CalendarIcon />
+              <span>Date: {new Date(event.start_time).toLocaleDateString()}</span>
+            </div>
+            
+            <div className="event-detail">
+              <ClockIcon />
+              <span>
+                Time: {formatTime(event.start_time)} - {formatTime(event.end_time)}
+              </span>
+            </div>
+            
+            {event.recurrence && (
+              <div className="event-detail">
+                <span>Repeats: {event.recurrence.charAt(0).toUpperCase() + event.recurrence.slice(1)}</span>
+              </div>
+            )}
+            
+            {event.taskDetails && (
               <>
-                <h4 className="event-title">{taskDetails.title}</h4>
-                <p className="event-description">{taskDetails.description}</p>
+                <div className="event-detail">
+                  <span>Status: {event.taskDetails.status}</span>
+                </div>
                 
-                <div className="event-meta">
-                  <div className="event-meta-item">
-                    <ClockIcon />
-                    {selectedEvent.all_day ? 'All day' : `${formatTime(startTime)} - ${endTime ? formatTime(endTime) : 'N/A'}`}
-                  </div>
-                  
-                  <div className="event-meta-item">
-                    Status: <span className={`status-badge status-${taskDetails.status.toLowerCase()}`}>
-                      {taskDetails.status}
-                    </span>
-                  </div>
-                  
-                  <div className="event-meta-item">
-                    Priority: <span className={`priority-badge priority-${taskDetails.priority.toLowerCase()}`}>
-                      {taskDetails.priority}
-                    </span>
-                  </div>
+                <div className="event-detail">
+                  <span>Priority: {
+                    event.taskDetails.priority === 4 ? 'Urgent' :
+                    event.taskDetails.priority === 3 ? 'High' :
+                    event.taskDetails.priority === 2 ? 'Medium' : 'Low'
+                  }</span>
                 </div>
               </>
-            ) : (
-              <p>Task details not available</p>
             )}
-          </div>
-          
-          <div className="event-actions">
-            <button className="btn btn-secondary" onClick={closeModals}>Close</button>
           </div>
         </div>
       </div>
     );
   };
-
-  // Render schedule task modal
+  
+  // Render schedule modal
   const renderScheduleModal = () => {
-    if (!showScheduleModal || !selectedDay) return null;
+    if (!showScheduleModal) return null;
     
     return (
-      <div className="modal-overlay" onClick={closeModals}>
-        <div className="modal-content" onClick={e => e.stopPropagation()}>
+      <div className="modal-backdrop">
+        <div className="modal-content">
           <div className="modal-header">
-            <h3 className="modal-title">Schedule Task</h3>
-            <button className="modal-close" onClick={closeModals}>
+            <h4>Schedule Task</h4>
+            <button className="close-button" onClick={closeModals}>
               <CloseIcon />
             </button>
           </div>
-          
-          <ScheduleTask 
-            token={token} 
-            initialDate={selectedDay}
-            tasks={tasks}
-            onSuccess={handleScheduleSuccess}
-            onCancel={closeModals}
-          />
+          <div className="modal-body">
+            <ScheduleTask 
+              token={token}
+              initialDate={selectedDay}
+              tasks={tasks.filter(t => t.status !== 'completed')}
+              onSuccess={handleScheduleSuccess}
+              onCancel={closeModals}
+            />
+          </div>
         </div>
       </div>
     );
   };
-
-  if (loading && !schedules.length) {
-    return <div className="calendar-loading">Loading calendar...</div>;
-  }
-
-  if (error) {
-    return <div className="calendar-error">{error}</div>;
-  }
-
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-
-  return (
-    <div className="calendar-container">
-      <div className="calendar-header">
-        <h2 className="calendar-title">
-          <CalendarIcon />
-          {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
-        </h2>
-        
-        <div className="calendar-navigation">
-          <button className="nav-button" onClick={goToPreviousMonth}>
-            <ChevronLeftIcon />
-            Previous
-          </button>
-          <button className="nav-button" onClick={goToToday}>Today</button>
-          <button className="nav-button" onClick={goToNextMonth}>
-            Next
-            <ChevronRightIcon />
-          </button>
+  
+  // Render smart scheduler modal
+  const renderSmartSchedulerModal = () => {
+    if (!showSmartSchedulerModal) return null;
+    
+    return (
+      <div className="modal-backdrop">
+        <div className="modal-content wide-modal">
+          <div className="modal-header">
+            <h4>Smart Scheduler</h4>
+            <button className="close-button" onClick={closeModals}>
+              <CloseIcon />
+            </button>
+          </div>
+          <div className="modal-body">
+            <SmartScheduler 
+              token={token}
+              onSuccess={handleScheduleSuccess}
+              onCancel={closeModals}
+            />
+          </div>
         </div>
       </div>
-      
-      <div className="calendar-grid">
-        {renderCalendarDays()}
+    );
+  };
+  
+  return (
+    <div className="calendar-layout">
+      <div className="calendar-sidebar">
+        <NaturalLanguageScheduler 
+          token={token}
+          onScheduleCreated={fetchSchedules}
+        />
       </div>
-      
-      {renderEventModal()}
-      {renderScheduleModal()}
+      <div className="calendar-main">
+        <div className="calendar-container">
+          <div className="calendar-header">
+            <h2 className="calendar-title">{formatDate(currentDate)}</h2>
+            <div className="calendar-controls">
+              <button className="calendar-nav-button" onClick={prevMonth}>
+                &lt;
+              </button>
+              <button className="calendar-today-button calendar-action-button" onClick={goToToday}>
+                Today
+              </button>
+              <button className="calendar-nav-button" onClick={nextMonth}>
+                &gt;
+              </button>
+            </div>
+          </div>
+          <div className="calendar-content">
+            {loading ? (
+              <div className="calendar-loading">
+                <div className="spinner"></div>
+                <p>Loading calendar...</p>
+              </div>
+            ) : error ? (
+              <div className="calendar-error">
+                <p>{error}</p>
+              </div>
+            ) : (
+              renderCalendarGrid()
+            )}
+          </div>
+          {/* Modals */}
+          {renderEventModal()}
+          {renderScheduleModal()}
+          {renderSmartSchedulerModal()}
+        </div>
+      </div>
     </div>
   );
 };
