@@ -1,0 +1,5 @@
+start.sh
+backend/venv/
+backend/db.sqlite3
+frontend/node_modules/
+frontend/build/
