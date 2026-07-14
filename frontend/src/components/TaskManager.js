@@ -88,7 +88,7 @@ const TaskManager = ({ token }) => {
     if (token) {
       fetchTasks();
     }
-  }, [token]);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchTasks = async () => {
     setIsLoading(true);

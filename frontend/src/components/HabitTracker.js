@@ -18,7 +18,7 @@ const HabitTracker = ({ token }) => {
   useEffect(() => {
     fetchHabits();
     fetchStats();
-  }, [token]);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchHabits = async () => {
     setLoading(true);

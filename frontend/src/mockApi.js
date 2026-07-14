@@ -39,8 +39,8 @@ let schedules = [
   }
 ];
 
-let nextTaskId = 4;
-let nextScheduleId = 2;
+let nextTaskId = 4; // eslint-disable-line no-unused-vars
+let nextScheduleId = 2; // eslint-disable-line no-unused-vars
 
 // Helper function to simulate API delay
 const delay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms));

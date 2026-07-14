@@ -18,9 +18,12 @@ const Calendar = ({ token }) => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
+  const month = currentDate.getMonth();
+  const year = currentDate.getFullYear();
+
   useEffect(() => {
     fetchData();
-  }, [token, currentDate.getMonth(), currentDate.getFullYear()]);
+  }, [token, month, year]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchData = async () => {
     try {
@@ -50,8 +53,6 @@ const Calendar = ({ token }) => {
   const nextMonth = () => setCurrentDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1));
   const goToToday = () => setCurrentDate(new Date());
 
-  const year = currentDate.getFullYear();
-  const month = currentDate.getMonth();
   const firstDow = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const today = new Date();

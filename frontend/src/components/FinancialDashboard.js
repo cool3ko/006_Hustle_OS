@@ -27,7 +27,7 @@ const FinancialDashboard = ({ token }) => {
 
   useEffect(() => {
     fetchAll();
-  }, [token]);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchAll = async () => {
     setLoading(true);

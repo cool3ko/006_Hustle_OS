@@ -15,7 +15,7 @@ const Dashboard = ({ user, token }) => {
   useEffect(() => {
     if (!token) return;
     fetchDashboardData();
-  }, [token]);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchDashboardData = async () => {
     setLoading(true);

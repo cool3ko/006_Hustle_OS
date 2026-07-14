@@ -20,7 +20,7 @@ function App() {
     if (token) {
       fetchUser();
     }
-  }, [token]);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchUser = async () => {
     try {
