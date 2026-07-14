@@ -1,42 +1,67 @@
 import './App.css';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import TaskManager from './components/TaskManager';
 import Calendar from './components/Calendar';
-
-const mockUser = {
-  name: 'Alex Johnson',
-  initials: 'AJ',
-};
-const mockProjects = [
-  { name: 'Product UI Kit', color: '#4a6cf7' },
-  { name: 'Motion Studio', color: '#6a6cf7' },
-];
-const mockReminders = [
-  { title: 'Check Daily Progress', desc: 'Review tasks and updates daily', priority: 'High' },
-  { title: 'Provide Feedback Tasks', desc: 'Comments for task improvements', priority: 'Low' },
-  { title: "Set Tomorrow's Goals", desc: 'Plan priorities for next day', priority: 'Medium' },
-  { title: 'Update Project Deadlines', desc: 'Adjust timelines and schedules', priority: 'Low' },
-];
-const mockTasks = [
-  { title: 'Motion Studio', description: 'Create seamless animations for user experiences.', status: 'Not Started', due_date: '2025-05-12T00:00' },
-  { title: 'Motion Studio', description: 'Create seamless animations for user experiences.', status: 'Not Started', due_date: '2025-05-12T00:00' },
-  { title: 'Motion Studio', description: 'Create seamless animations for user experiences.', status: 'In Progress', due_date: '2025-05-10T00:00' },
-];
+import HabitTracker from './components/HabitTracker';
+import FinancialDashboard from './components/FinancialDashboard';
+import Auth from './components/Auth';
+import { getApiUrl } from './config';
 
 function App() {
-  const [activeTab, setActiveTab] = useState('dashboard');
   const [token, setToken] = useState(localStorage.getItem('token') || '');
-  const [search, setSearch] = useState('');
+  const [user, setUser] = useState(null);
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    if (token) {
+      fetchUser();
+    }
+  }, [token]);
+
+  const fetchUser = async () => {
+    try {
+      const res = await fetch(getApiUrl('/accounts/profile/'), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setUser({ name: data.username, initials: data.username.slice(0, 2).toUpperCase() });
+      } else {
+        handleLogout();
+      }
+    } catch {
+      handleLogout();
+    }
+  };
+
+  const handleLogin = (accessToken) => {
+    setToken(accessToken);
+    localStorage.setItem('token', accessToken);
+  };
+
+  const handleLogout = () => {
+    setToken('');
+    setUser(null);
+    localStorage.removeItem('token');
+    localStorage.removeItem('refresh_token');
+  };
+
+  if (!token) {
+    return <Auth onLogin={handleLogin} />;
+  }
+
+  const currentUser = user || { name: 'User', initials: 'U' };
 
   return (
-    <div style={{ minHeight: '100vh', width: '100vw', background: 'var(--background-color)' }}>
+    <div style={{ minHeight: '100vh', width: '100vw', background: 'var(--background-color, #0f172a)' }}>
       <div className="topbar">
-        <button className="sidebar-toggle" onClick={() => setSidebarOpen((open) => !open)}>
+        <button className="sidebar-toggle" onClick={() => setSidebarOpen(open => !open)}>
           {sidebarOpen ? <span>&#10005;</span> : <span>&#9776;</span>}
-          </button>
+        </button>
         <div className="topbar-title">Hustle OS</div>
         <input
           className="topbar-search"
@@ -45,23 +70,32 @@ function App() {
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
-        </div>
-      <div className="App" style={{ display: 'flex', minHeight: '100vh' }}>
+      </div>
+
+      <div className="App" style={{ display: 'flex', minHeight: 'calc(100vh - 56px)' }}>
         {sidebarOpen && (
-          <Sidebar user={mockUser} activeTab={activeTab} setActiveTab={setActiveTab} projects={mockProjects} />
+          <Sidebar
+            user={currentUser}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            onLogout={handleLogout}
+          />
         )}
-        <main style={{ flex: 1, display: 'flex', flexDirection: 'column', transition: 'margin 0.3s' }}>
+        <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'auto' }}>
           {activeTab === 'dashboard' && (
-            <Dashboard user={mockUser} tasks={mockTasks} reminders={mockReminders} />
+            <Dashboard user={currentUser} token={token} />
           )}
           {activeTab === 'tasks' && (
-          <TaskManager token={token} />
-        )}
+            <TaskManager token={token} />
+          )}
           {activeTab === 'calendar' && (
-          <Calendar token={token} />
-        )}
-          {activeTab === 'docs' && (
-            <div style={{ padding: '2rem' }}>Docs section coming soon...</div>
+            <Calendar token={token} />
+          )}
+          {activeTab === 'habits' && (
+            <HabitTracker token={token} />
+          )}
+          {activeTab === 'finance' && (
+            <FinancialDashboard token={token} />
           )}
         </main>
       </div>

@@ -1,207 +1,254 @@
+/* Dashboard.css — Light-mode Notion/Linear style */
+
 .dashboard {
-  padding: 2.5rem 2rem 2rem 2rem;
-  background: #f7f9fb;
-  min-height: 100vh;
-  flex: 1;
+  padding: 1.75rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
 }
+
+.dashboard-loading {
+  text-align: center;
+  padding: 4rem;
+  color: #9CA3AF;
+}
+
 .dashboard-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-bottom: 2rem;
-}
-.dashboard-header h2 {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #222b45;
-  margin-bottom: 0.2rem;
-}
-.dashboard-header p {
-  color: #6c7a93;
-  margin-bottom: 1rem;
-}
-.dashboard-actions {
-  display: flex;
-  gap: 1rem;
-}
-.dashboard-greeting {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 2rem;
-  gap: 2rem;
-}
-.greeting-left h3 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #222b45;
-  margin-bottom: 0.2rem;
-}
-.greeting-left p {
-  color: #6c7a93;
-  margin-bottom: 1rem;
-}
-.greeting-stats {
-  display: flex;
-  gap: 1rem;
-}
-.greeting-stat {
-  background: #eaf0fe;
-  color: #4a6cf7;
-  font-weight: 600;
-  border-radius: 1rem;
-  padding: 0.4rem 1.2rem;
-  font-size: 1rem;
-}
-.greeting-right {
-  display: flex;
-  gap: 1.5rem;
-}
-.status-card {
-  background: #fff;
-  border-radius: 1rem;
-  box-shadow: 0 2px 8px rgba(74,108,247,0.06);
-  padding: 1.2rem 1.5rem;
-  min-width: 180px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-bottom: 0.5rem;
-}
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-bottom: 0.5rem;
-}
-.status-dot.completed {
-  background: #28a745;
-}
-.status-dot.not-started {
-  background: #4a6cf7;
-}
-.status-card-title {
-  font-weight: 600;
-  color: #222b45;
-  margin-top: 0.5rem;
-}
-.status-card-desc {
-  color: #6c7a93;
-  font-size: 0.95rem;
-}
-.dashboard-main {
-  display: flex;
-  gap: 2.5rem;
-}
-.tasks-section {
-  flex: 2;
-}
-.tasks-section h4 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #222b45;
-  margin-bottom: 1rem;
-}
-.tasks-group {
   margin-bottom: 1.5rem;
 }
-.tasks-group-title {
-  font-weight: 600;
-  color: #4a6cf7;
-  margin-bottom: 0.5rem;
-  font-size: 1.05rem;
-}
-.tasks-group-title span {
-  background: #eaf0fe;
-  color: #4a6cf7;
-  border-radius: 1rem;
-  padding: 0.1rem 0.7rem;
-  font-size: 0.95rem;
-  margin-left: 0.5rem;
-}
-.task-card {
-  background: #fff;
-  border-radius: 0.8rem;
-  box-shadow: 0 2px 8px rgba(74,108,247,0.04);
-  padding: 1rem 1.2rem;
-  margin-bottom: 0.7rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.task-card.not-started {
-  border-left: 4px solid #4a6cf7;
-}
-.task-card.in-progress {
-  border-left: 4px solid #ffc107;
-}
-.task-title {
-  font-weight: 600;
-  color: #222b45;
-  margin-bottom: 0.2rem;
-}
-.task-desc {
-  color: #6c7a93;
-  font-size: 0.97rem;
-  margin-bottom: 0.2rem;
-}
-.task-due {
-  color: #dc3545;
-  font-size: 0.93rem;
-}
-.reminders-section {
-  flex: 1;
-}
-.reminders-section h4 {
-  font-size: 1.2rem;
+
+.dashboard-header h2 {
+  font-size: 1.6rem;
   font-weight: 700;
-  color: #222b45;
-  margin-bottom: 1rem;
+  color: #1A1A2E;
+  margin: 0 0 0.2rem;
 }
-.reminders-list {
-  list-style: none;
-  padding: 0;
+
+.dashboard-header p {
+  color: #6B7280;
   margin: 0;
+  font-size: 0.875rem;
 }
-.reminder-item {
-  background: #fff;
-  border-radius: 0.8rem;
-  box-shadow: 0 2px 8px rgba(74,108,247,0.04);
-  padding: 1rem 1.2rem;
-  margin-bottom: 0.7rem;
+
+.btn { padding: 0.5rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 600; font-family: inherit; }
+.btn.btn-primary { background: #7C3AED; color: #fff; }
+.btn.btn-primary:hover { background: #6D28D9; }
+
+/* Hustle score card */
+.hustle-score-card {
+  background: #FFFFFF;
+  border: 1px solid #E8EBF0;
+  border-left: 4px solid #7C3AED;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  position: relative;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
 }
-.reminder-title {
-  font-weight: 600;
-  color: #222b45;
-  margin-bottom: 0.2rem;
+
+.hustle-score-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
-.reminder-desc {
-  color: #6c7a93;
-  font-size: 0.97rem;
-  margin-bottom: 0.2rem;
+
+.hustle-score-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7C3AED, #4F46E5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
 }
-.reminder-priority {
-  position: absolute;
-  top: 1rem;
-  right: 1.2rem;
+
+.hustle-score-name { font-weight: 600; color: #1A1A2E; font-size: 0.95rem; }
+.hustle-score-level { font-size: 0.78rem; color: #7C3AED; font-weight: 500; }
+
+.hustle-score-right {
+  display: flex;
+  gap: 2rem;
+  margin-left: auto;
+}
+
+.hustle-score-stat { text-align: center; }
+.hustle-score-val { font-size: 1.5rem; font-weight: 700; color: #7C3AED; }
+.hustle-score-lbl { font-size: 0.72rem; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.hustle-xp-bar-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: #9CA3AF;
+}
+
+.hustle-xp-bar {
+  flex: 1;
+  height: 6px;
+  background: #F3F4F6;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hustle-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7C3AED, #4F46E5);
+  border-radius: 3px;
+  transition: width 0.5s;
+}
+
+/* Stats row */
+.dashboard-stats-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  background: #FFFFFF;
+  border: 1px solid #E8EBF0;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  min-width: 110px;
+  flex: 1;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.stat-card.completed-card { border-left: 3px solid #10B981; }
+.stat-card.warning-card   { border-left: 3px solid #F59E0B; }
+.stat-card.danger-card    { border-left: 3px solid #EF4444; }
+.stat-card.habit-card     { border-left: 3px solid #8B5CF6; }
+.stat-card.finance-card   { border-left: 3px solid #3B82F6; }
+
+.stat-val { font-size: 1.6rem; font-weight: 700; color: #1A1A2E; margin-bottom: 0.2rem; }
+.stat-lbl { font-size: 0.72rem; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Main grid */
+.dashboard-main {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) { .dashboard-main { grid-template-columns: 1fr; } }
+
+/* Tasks section */
+.tasks-section {
+  background: #FFFFFF;
+  border: 1px solid #E8EBF0;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.tasks-section h4 {
   font-size: 0.9rem;
   font-weight: 600;
-  border-radius: 1rem;
-  padding: 0.2rem 0.8rem;
+  color: #1A1A2E;
+  margin: 0 0 1rem;
 }
-.reminder-item.high .reminder-priority {
-  background: #eaf0fe;
-  color: #4a6cf7;
+
+.empty-tasks {
+  color: #9CA3AF;
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 2rem;
 }
-.reminder-item.medium .reminder-priority {
-  background: #fffbe6;
-  color: #ffc107;
+
+.task-card {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #F3F4F6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-.reminder-item.low .reminder-priority {
-  background: #f3f8f6;
-  color: #28a745;
-} 
+
+.task-card:last-child { border-bottom: none; }
+.task-card.completed .task-title { text-decoration: line-through; color: #9CA3AF; }
+.task-title { font-weight: 500; color: #1A1A2E; font-size: 0.875rem; }
+.task-meta { display: flex; align-items: center; gap: 0.5rem; }
+
+.task-status-badge {
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 20px;
+  text-transform: capitalize;
+  font-weight: 600;
+}
+
+.task-status-badge.pending     { background: #EFF6FF; color: #1D4ED8; }
+.task-status-badge.in_progress { background: #FFFBEB; color: #92400E; }
+.task-status-badge.completed   { background: #ECFDF5; color: #065F46; }
+.task-due { font-size: 0.72rem; color: #9CA3AF; }
+
+/* Sidebar widgets */
+.dashboard-side { display: flex; flex-direction: column; gap: 1rem; }
+
+.widget-card {
+  background: #FFFFFF;
+  border: 1px solid #E8EBF0;
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+}
+
+.widget-card h4 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1A1A2E;
+  margin: 0 0 0.75rem;
+}
+
+.widget-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: #6B7280;
+}
+
+.widget-progress-bar {
+  flex: 1;
+  height: 7px;
+  background: #F3F4F6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.widget-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7C3AED, #4F46E5);
+  border-radius: 4px;
+  transition: width 0.4s;
+}
+
+.fin-mini { display: flex; flex-direction: column; gap: 0.35rem; }
+
+.fin-mini-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #6B7280;
+  padding: 0.2rem 0;
+}
+
+.fin-mini-row.total {
+  border-top: 1px solid #F3F4F6;
+  margin-top: 0.25rem;
+  padding-top: 0.4rem;
+  font-weight: 600;
+  color: #1A1A2E;
+}
+
+.fin-income  { color: #10B981; font-weight: 600; }
+.fin-expense { color: #EF4444; font-weight: 600; }

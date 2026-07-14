@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     'accounts',
     'corsheaders',
     'task',
+    'habits',
+    'finance',
 ]
 
 MIDDLEWARE = [

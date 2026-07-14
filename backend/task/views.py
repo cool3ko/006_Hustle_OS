@@ -90,7 +90,11 @@ class TaskViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def complete(self, request, pk=None):
         task = self.get_object()
-        task.mark_completed()
+        if task.status != 'completed':
+            task.mark_completed()
+            if hasattr(request.user, 'profile'):
+                xp_gain = 20 if task.priority >= 3 else 10
+                request.user.profile.add_xp(xp_gain)
         serializer = self.get_serializer(task)
         return Response(serializer.data)
     

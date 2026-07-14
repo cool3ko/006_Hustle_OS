@@ -61,17 +61,18 @@ const SearchIcon = () => (
 
 const TaskManager = ({ token }) => {
   const [tasks, setTasks] = useState([]);
-  const [newTask, setNewTask] = useState({ 
-    title: '', 
-    description: '', 
-    priority: 'Medium', 
-    status: 'Pending',
+  const [newTask, setNewTask] = useState({
+    title: '',
+    description: '',
+    priority: 2,
+    status: 'pending',
     due_date: ''
   });
   const [message, setMessage] = useState({ type: '', text: '' });
   const [editingTask, setEditingTask] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [schedulingTask, setSchedulingTask] = useState(null);
+  const [viewMode, setViewMode] = useState('board');
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -150,7 +151,7 @@ const TaskManager = ({ token }) => {
       if (USE_MOCK_API) {
         // Use mock API
         await mockApi.createTask(newTask);
-        setNewTask({ title: '', description: '', priority: 'Medium', status: 'Pending', due_date: '' });
+        setNewTask({ title: '', description: '', priority: 2, status: 'pending', due_date: '' });
         fetchTasks();
         setMessage({ type: 'alert-success', text: 'Task created successfully!' });
       } else {
@@ -165,7 +166,7 @@ const TaskManager = ({ token }) => {
         });
         
         if (response.ok) {
-          setNewTask({ title: '', description: '', priority: 'Medium', status: 'Pending', due_date: '' });
+          setNewTask({ title: '', description: '', priority: 2, status: 'pending', due_date: '' });
           fetchTasks();
           setMessage({ type: 'alert-success', text: 'Task created successfully!' });
         } else {
@@ -304,11 +305,11 @@ const TaskManager = ({ token }) => {
         setMessage({ type: 'alert-success', text: 'Task marked as completed!' });
       } else {
         // Use real API
-        const response = await fetch(`${getApiUrl('/tasks')}/${taskId}/complete/`, {
-          method: 'PUT',
+        const response = await fetch(getApiUrl(`/tasks/tasks/${taskId}/complete/`), {
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Token ${token}`
+            'Authorization': `Bearer ${token}`
           }
         });
         
@@ -343,12 +344,13 @@ const TaskManager = ({ token }) => {
         setMessage({ type: 'alert-success', text: 'Task marked as not completed!' });
       } else {
         // Use real API
-        const response = await fetch(`${getApiUrl('/tasks')}/${taskId}/uncomplete/`, {
-          method: 'PUT',
+        const response = await fetch(getApiUrl(`/tasks/tasks/${taskId}/`), {
+          method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Token ${token}`
-          }
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'pending' })
         });
         
         if (response.ok) {
@@ -374,9 +376,8 @@ const TaskManager = ({ token }) => {
 
   // Filter tasks based on active tab, search query, and filters
   const filteredTasks = tasks.filter(task => {
-    // First filter by tab
-    if (activeTab === 'completed' && task.status !== 'Completed') return false;
-    if (activeTab === 'pending' && task.status === 'Completed') return false;
+    if (activeTab === 'completed' && task.status !== 'completed') return false;
+    if (activeTab === 'pending' && task.status === 'completed') return false;
     
     // Then filter by search query
     if (searchQuery && !task.title.toLowerCase().includes(searchQuery.toLowerCase())) {
@@ -404,8 +405,7 @@ const TaskManager = ({ token }) => {
       const dateB = b.due_date ? new Date(b.due_date) : new Date(0);
       comparison = dateA - dateB;
     } else if (sortBy === 'priority') {
-      const priorityValues = { 'High': 3, 'Medium': 2, 'Low': 1 };
-      comparison = priorityValues[a.priority] - priorityValues[b.priority];
+      comparison = Number(a.priority) - Number(b.priority);
     } else if (sortBy === 'title') {
       comparison = a.title.localeCompare(b.title);
     }
@@ -466,6 +466,15 @@ const TaskManager = ({ token }) => {
         </div>
       </div>
       
+      <div className="view-toggle" style={{marginBottom: '1rem'}}>
+        <button className={`view-toggle-btn ${viewMode === 'board' ? 'active' : ''}`} onClick={() => setViewMode('board')}>
+          ⊞ Board
+        </button>
+        <button className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`} onClick={() => setViewMode('list')}>
+          ☰ List
+        </button>
+      </div>
+
       <div className="tasks-toolbar">
         <div className="tabs-container">
           <button 
@@ -475,22 +484,22 @@ const TaskManager = ({ token }) => {
             All Tasks
             <span className="task-count">{tasks.length}</span>
           </button>
-          <button 
+          <button
             className={`tab-button ${activeTab === 'pending' ? 'active' : ''}`}
             onClick={() => setActiveTab('pending')}
           >
             Pending
             <span className="task-count">
-              {tasks.filter(task => task.status !== 'Completed').length}
+              {tasks.filter(task => task.status !== 'completed').length}
             </span>
           </button>
-          <button 
+          <button
             className={`tab-button ${activeTab === 'completed' ? 'active' : ''}`}
             onClick={() => setActiveTab('completed')}
           >
             Completed
             <span className="task-count">
-              {tasks.filter(task => task.status === 'Completed').length}
+              {tasks.filter(task => task.status === 'completed').length}
             </span>
           </button>
         </div>
@@ -535,7 +544,7 @@ const TaskManager = ({ token }) => {
                 <div className="filter-group">
                   <h4>Status</h4>
                   <div className="filter-options">
-                    {['Pending', 'In Progress', 'Completed'].map(status => (
+                    {['pending', 'in_progress', 'completed'].map(status => (
                       <div className="filter-option" key={status}>
                         <input 
                           type="checkbox" 
@@ -554,7 +563,7 @@ const TaskManager = ({ token }) => {
                 <div className="filter-group">
                   <h4>Priority</h4>
                   <div className="filter-options">
-                    {['High', 'Medium', 'Low'].map(priority => (
+                    {[4, 3, 2, 1].map(priority => (
                       <div className="filter-option" key={priority}>
                         <input 
                           type="checkbox" 
@@ -626,117 +635,174 @@ const TaskManager = ({ token }) => {
         </div>
       )}
       
-      <div className="task-list-container">
-        {isLoading ? (
-          <div className="loading-container">
-            <div className="spinner"></div>
-            <p>Loading tasks...</p>
-          </div>
-        ) : sortedTasks.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
-                <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
-                <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94z"/>
-              </svg>
-            </div>
-            <h2>No tasks found</h2>
-            {searchQuery || filters.status.length > 0 || filters.priority.length > 0 ? (
-              <p>Try adjusting your search or filters to find tasks</p>
-            ) : (
-              <p>Create your first task to get started</p>
-            )}
-            <button 
-              className="btn btn-primary"
-              onClick={() => {
-                resetFilters();
-                setEditingTask(null);
-                document.getElementById('new-task-form').scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              <PlusIcon /> Create New Task
-            </button>
-          </div>
-        ) : (
-          <div className="task-grid">
-            {sortedTasks.map(task => (
-              <div 
-                key={task.id} 
-                className={`task-card ${task.status === 'Completed' ? 'completed' : ''} priority-${task.priority.toLowerCase()}`}
-              >
-                <div className="task-card-header">
-                  <span className={`status-badge status-${task.status.toLowerCase().replace(' ', '-')}`}>
-                    {task.status}
-                  </span>
-                  <span className={`priority-badge priority-${task.priority.toLowerCase()}`}>
-                    {task.priority}
-                  </span>
-                </div>
-                
-                <div className="task-card-body">
-                  <h3 className="task-title">{task.title}</h3>
-                  <p className="task-description">
-                    {task.description || "No description provided."}
-                  </p>
-                </div>
-                
-                {task.due_date && (
-                  <div className="task-due-date">
-                    <ClockIcon />
-                    <span>{new Date(task.due_date).toLocaleDateString()}</span>
+      {viewMode === 'board' ? (() => {
+        const COLUMNS = [
+          { status: 'pending',    label: 'To Do',       color: '#3B82F6' },
+          { status: 'in_progress', label: 'In Progress', color: '#F59E0B' },
+          { status: 'deferred',   label: 'Review',      color: '#8B5CF6' },
+          { status: 'completed',  label: 'Done',        color: '#10B981' },
+        ];
+        const priorityLabel = (p) => p === 4 ? 'Urgent' : p === 3 ? 'High' : p === 2 ? 'Medium' : 'Low';
+        return (
+          <div className="kanban-board">
+            {COLUMNS.map(col => {
+              const colTasks = sortedTasks.filter(t => t.status === col.status);
+              return (
+                <div key={col.status} className="kanban-column">
+                  <div className="kanban-column-header">
+                    <div className="kanban-col-dot" style={{background: col.color}}></div>
+                    <span className="kanban-col-title">{col.label}</span>
+                    <span className="kanban-col-count">{colTasks.length}</span>
                   </div>
-                )}
-                
-                <div className="task-card-actions">
-                  {task.status !== 'Completed' ? (
-                    <button 
-                      className="btn btn-sm btn-success" 
-                      onClick={() => completeTask(task.id)}
-                      title="Mark as completed"
-                    >
-                      <CheckIcon />
-                    </button>
-                  ) : (
-                    <button 
-                      className="btn btn-sm btn-outline" 
-                      onClick={() => uncompleteTask(task.id)}
-                      title="Mark as not completed"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10.5 5.5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1h5zM2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H4z"/>
-                      </svg>
-                    </button>
-                  )}
-                  
-                  <button 
-                    className="btn btn-sm btn-primary" 
-                    onClick={() => startEditing(task)}
-                    title="Edit task"
-                  >
-                    <EditIcon />
-                  </button>
-                  
-                  <button 
-                    className="btn btn-sm btn-secondary" 
-                    onClick={() => startScheduling(task)}
-                    title="Schedule task"
-                  >
-                    <CalendarIcon />
-                  </button>
-                  
-                  <button 
-                    className="btn btn-sm btn-danger" 
-                    onClick={() => deleteTask(task.id)}
-                    title="Delete task"
-                  >
-                    <DeleteIcon />
-                  </button>
+                  {isLoading ? (
+                    <div className="kanban-empty">Loading...</div>
+                  ) : colTasks.length === 0 ? (
+                    <div className="kanban-empty">No tasks here</div>
+                  ) : colTasks.map(task => (
+                    <div key={task.id} className="kanban-card">
+                      <div className="kanban-card-title">{task.title}</div>
+                      {task.description && (
+                        <div className="kanban-card-desc">{task.description}</div>
+                      )}
+                      <div className="kanban-card-tags">
+                        <span className={`kanban-tag priority-${task.priority}`}>{priorityLabel(task.priority)}</span>
+                      </div>
+                      <div className="kanban-card-footer">
+                        <span className="kanban-due">
+                          {task.due_date ? new Date(task.due_date).toLocaleDateString() : ''}
+                        </span>
+                        <div className="kanban-actions">
+                          {task.status !== 'completed' && (
+                            <button className="kanban-action-btn complete" onClick={() => completeTask(task.id)} title="Complete">✓</button>
+                          )}
+                          {task.status === 'completed' && (
+                            <button className="kanban-action-btn" onClick={() => uncompleteTask(task.id)} title="Reopen">↩</button>
+                          )}
+                          <button className="kanban-action-btn" onClick={() => startEditing(task)} title="Edit">✎</button>
+                          <button className="kanban-action-btn" onClick={() => startScheduling(task)} title="Schedule">📅</button>
+                          <button className="kanban-action-btn delete" onClick={() => deleteTask(task.id)} title="Delete">×</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        )}
-      </div>
+        );
+      })() : (
+        <div className="task-list-container">
+          {isLoading ? (
+            <div className="loading-container">
+              <div className="spinner"></div>
+              <p>Loading tasks...</p>
+            </div>
+          ) : sortedTasks.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                  <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94z"/>
+                </svg>
+              </div>
+              <h2>No tasks found</h2>
+              {searchQuery || filters.status.length > 0 || filters.priority.length > 0 ? (
+                <p>Try adjusting your search or filters to find tasks</p>
+              ) : (
+                <p>Create your first task to get started</p>
+              )}
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  resetFilters();
+                  setEditingTask(null);
+                  document.getElementById('new-task-form').scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                <PlusIcon /> Create New Task
+              </button>
+            </div>
+          ) : (
+            <div className="task-grid">
+              {sortedTasks.map(task => (
+                <div
+                  key={task.id}
+                  className={`task-card ${task.status === 'completed' ? 'completed' : ''} priority-${task.priority}`}
+                >
+                  <div className="task-card-header">
+                    <span className={`status-badge status-${task.status}`}>
+                      {task.status.replace('_', ' ')}
+                    </span>
+                    <span className={`priority-badge priority-${task.priority}`}>
+                      {task.priority === 4 ? 'Urgent' : task.priority === 3 ? 'High' : task.priority === 2 ? 'Medium' : 'Low'}
+                    </span>
+                  </div>
+
+                  <div className="task-card-body">
+                    <h3 className="task-title">{task.title}</h3>
+                    <p className="task-description">
+                      {task.description || "No description provided."}
+                    </p>
+                  </div>
+
+                  {task.due_date && (
+                    <div className="task-due-date">
+                      <ClockIcon />
+                      <span>{new Date(task.due_date).toLocaleDateString()}</span>
+                    </div>
+                  )}
+
+                  <div className="task-card-actions">
+                    {task.status !== 'completed' ? (
+                      <button
+                        className="btn btn-sm btn-success"
+                        onClick={() => completeTask(task.id)}
+                        title="Mark as completed"
+                      >
+                        <CheckIcon />
+                      </button>
+                    ) : (
+                      <button
+                        className="btn btn-sm btn-outline"
+                        onClick={() => uncompleteTask(task.id)}
+                        title="Mark as not completed"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10.5 5.5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1h5zM2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H4z"/>
+                        </svg>
+                      </button>
+                    )}
+
+                    <button
+                      className="btn btn-sm btn-primary"
+                      onClick={() => startEditing(task)}
+                      title="Edit task"
+                    >
+                      <EditIcon />
+                    </button>
+
+                    <button
+                      className="btn btn-sm btn-secondary"
+                      onClick={() => startScheduling(task)}
+                      title="Schedule task"
+                    >
+                      <CalendarIcon />
+                    </button>
+
+                    <button
+                      className="btn btn-sm btn-danger"
+                      onClick={() => deleteTask(task.id)}
+                      title="Delete task"
+                    >
+                      <DeleteIcon />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       
       <div id="new-task-form" className="task-form-container">
         <div className="task-form-card">
@@ -783,9 +849,10 @@ const TaskManager = ({ token }) => {
                     value={editingTask ? editingTask.priority : newTask.priority}
                     onChange={handleInputChange}
                   >
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
+                    <option value={1}>Low</option>
+                    <option value={2}>Medium</option>
+                    <option value={3}>High</option>
+                    <option value={4}>Urgent</option>
                   </select>
                 </div>
                 
@@ -798,9 +865,10 @@ const TaskManager = ({ token }) => {
                     value={editingTask ? editingTask.status : newTask.status}
                     onChange={handleInputChange}
                   >
-                    <option value="Pending">Pending</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Completed">Completed</option>
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="deferred">Deferred</option>
                   </select>
                 </div>
               </div>
