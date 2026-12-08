@@ -5,8 +5,14 @@ from .models import Habit, HabitEntry
 class HabitEntrySerializer(serializers.ModelSerializer):
     class Meta:
         model = HabitEntry
-        fields = ['id', 'date', 'completed', 'notes', 'created_at']
+        fields = ['id', 'habit', 'date', 'completed', 'notes', 'created_at']
         read_only_fields = ['created_at']
+
+    def validate_habit(self, habit):
+        # Stop users logging entries against someone else's habit
+        if habit.user != self.context['request'].user:
+            raise serializers.ValidationError("Habit not found.")
+        return habit
 
 
 class HabitSerializer(serializers.ModelSerializer):

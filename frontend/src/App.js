@@ -57,7 +57,7 @@ function App() {
   const currentUser = user || { name: 'User', initials: 'U' };
 
   return (
-    <div style={{ minHeight: '100vh', width: '100vw', background: 'var(--background-color, #0f172a)' }}>
+    <div style={{ minHeight: '100vh', width: '100%', background: 'var(--background-color, #0f172a)' }}>
       <div className="topbar">
         <button className="sidebar-toggle" onClick={() => setSidebarOpen(open => !open)}>
           {sidebarOpen ? <span>&#10005;</span> : <span>&#9776;</span>}
