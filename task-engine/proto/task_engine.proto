@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package taskengine;
+
+// Extracted from HustleOS's Django monolith (backend/task/services.py).
+// Stateless: the caller owns task data, this service only ranks/schedules it.
+service TaskEngine {
+  rpc Rank (RankRequest) returns (RankResponse);
+  rpc SuggestSchedule (SuggestScheduleRequest) returns (SuggestScheduleResponse);
+  rpc HealthCheck (HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message Task {
+  string id = 1;
+  string title = 2;
+  int32 priority = 3;          // 1=Low, 2=Medium, 3=High, 4=Urgent
+  string status = 4;           // pending, in_progress, completed, deferred
+  string due_date = 5;         // ISO 8601, empty if unset
+  double estimated_hours = 6;  // 0 if unset
+  string parent_task_id = 7;   // empty if none
+  string parent_task_status = 8; // status of parent_task_id, empty if none/no parent
+}
+
+message RankRequest {
+  repeated Task tasks = 1;
+  int32 limit = 2;
+}
+
+message RankedTask {
+  string task_id = 1;
+  double score = 2; // lower = higher priority
+}
+
+message RankResponse {
+  repeated RankedTask ranked = 1;
+}
+
+message BusyBlock {
+  string start = 1; // ISO 8601
+  string end = 2;   // ISO 8601
+}
+
+message SuggestScheduleRequest {
+  repeated Task tasks_to_schedule = 1;
+  repeated BusyBlock busy_blocks = 2;
+  string date = 3;        // YYYY-MM-DD
+  string work_start = 4;  // HH:MM, default 08:00
+  string work_end = 5;    // HH:MM, default 20:00
+}
+
+message ScheduleSuggestion {
+  string task_id = 1;
+  string start_time = 2; // ISO 8601
+  string end_time = 3;   // ISO 8601
+}
+
+message SuggestScheduleResponse {
+  repeated ScheduleSuggestion suggestions = 1;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  bool ok = 1;
+  string version = 2;
+}
